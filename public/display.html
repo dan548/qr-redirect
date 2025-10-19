@@ -1,0 +1,37 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>QR Display</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  body { font-family: Arial; display:flex; align-items:center; justify-content:center; height:100vh; background:#f7f7f7; }
+  .card { background:white; padding:20px; border-radius:10px; text-align:center; box-shadow:0 0 10px rgba(0,0,0,0.1); }
+  canvas { margin-top:10px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h3>Scan this QR to send a link</h3>
+    <canvas id="qrc"></canvas>
+    <div id="status" style="margin-top:10px;color:#555;">Waiting...</div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code") || Math.random().toString(36).slice(2,10);
+    const enterUrl = `${location.origin}/enter.html?code=${code}`;
+
+    QRCode.toCanvas(document.getElementById("qrc"), enterUrl, { width: 260 });
+    const socket = io();
+    socket.emit("join", { role: "viewer", code });
+
+    socket.on("redirect", (data) => {
+      document.getElementById("status").textContent = "Redirecting...";
+      setTimeout(() => (location.href = data.url), 300);
+    });
+  </script>
+</body>
+</html>

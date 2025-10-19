@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Enter URL</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  body { font-family: Arial; display:flex; align-items:center; justify-content:center; height:100vh; background:#eef6ff; }
+  .card { background:white; padding:20px; border-radius:10px; width:300px; text-align:center; box-shadow:0 0 10px rgba(0,0,0,0.1); }
+  input,button { width:100%; padding:10px; margin-top:10px; font-size:16px; border-radius:6px; border:1px solid #ccc; }
+  button { background:#0a74ff; color:white; border:none; cursor:pointer; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h3>Send URL</h3>
+    <input id="urlInput" placeholder="example.com or https://..." />
+    <button id="sendBtn">Send</button>
+    <div id="status" style="margin-top:10px;color:#555;">Ready</div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+    const socket = io();
+    socket.emit("join", { role: "setter", code });
+
+    document.getElementById("sendBtn").addEventListener("click", () => {
+      const url = document.getElementById("urlInput").value.trim();
+      socket.emit("submit_url", { code, url });
+      document.getElementById("status").textContent = "Sent!";
+    });
+  </script>
+</body>
+</html>
